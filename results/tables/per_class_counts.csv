@@ -1,0 +1,22 @@
+Class Name,Train,Val,Test,Total
+Back-bumper,3015,282,181,3478
+Back-door,4912,491,286,5689
+Back-wheel,4977,472,242,5691
+Back-window,7557,723,422,8702
+Back-windshield,1707,149,87,1943
+Fender,5404,514,260,6178
+Front-bumper,4687,487,280,5454
+Front-door,6020,602,341,6963
+Front-wheel,5111,485,246,5842
+Front-window,6264,630,386,7280
+Grille,3216,305,150,3671
+Headlight,6662,697,436,7795
+Hood,4828,479,296,5603
+License-plate,2204,201,109,2514
+Mirror,5574,546,272,6392
+Quarter-panel,4903,463,239,5605
+Rocker-panel,5073,461,244,5778
+Roof,4603,428,213,5244
+Tail-light,5272,520,351,6143
+Trunk,2573,249,126,2948
+Windshield,3532,351,166,4049

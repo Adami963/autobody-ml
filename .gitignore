@@ -1,0 +1,25 @@
+# ---- Python / Jupyter clutter ----
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# ---- Data: regenerated from Kaggle by data_prep/crop_and_preprocess.py ----
+data/raw/
+data/processed/*
+!data/processed/metadata_splits.csv
+*.zip
+
+# ---- Too large to commit comfortably: published as a GitHub Release asset ----
+results/saved_models/random_forest_best.joblib
+
+# ---- Credentials (never commit) ----
+kaggle.json
+.kaggle/
+.env
+
+# ---- Local editor / tool settings ----
+.vscode/
+.claude/settings.local.json
+
+# ---- OS ----
+.DS_Store

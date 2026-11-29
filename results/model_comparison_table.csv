@@ -1,0 +1,4 @@
+Model,Best Hyperparameters,Val Accuracy,Val Macro F1,Test Accuracy,Test Macro F1,Test Weighted F1
+Multinomial Logistic Regression,"C=0.01, penalty='l2', solver='lbfgs'",40.36%,0.3876,42.72%,0.4105,0.4221
+Random Forest Classifier,"n_estimators=200, max_depth=35, min_samples_leaf=2, max_features=0.2",60.95%,0.5931,62.27%,0.6112,0.6205
+Fine-Tuned MobileNetV2 (CNN),"Warmup LR=1e-3, Fine-tune LR=1e-5, Dropout=0.3, Batch=64",77.87%,0.7688,78.99%,0.7838,0.7885

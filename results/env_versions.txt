@@ -1,0 +1,13 @@
+Python version: 3.10.22
+NumPy version: 2.2.6
+Pandas version: 2.3.3
+Scikit-learn version: 1.7.2
+OpenCV version: 5.0.0
+Pillow version: 12.3.0
+PyYAML version: 6.0.3
+Matplotlib version: 3.10.9
+Seaborn version: 0.13.2
+TensorFlow version: 2.21.0
+TensorFlow visible devices: ['CPU']
+
+All packages imported successfully! Setup is complete.

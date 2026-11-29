@@ -1,0 +1,31 @@
+# autobody-ml local environment (Fedora, CPU only). Tested with Python 3.10.22.
+# Install: conda env create -f environment.yml   (or, inside Python 3.10: pip install -r requirements.txt)
+# Pins are exact on purpose: the saved .joblib models need scikit-learn 1.7.2, and the
+# MobileNetV2 compat model (mobilenetv2_best_compat.keras) needs Keras 3.12.x.
+# Colab (notebook 04) does NOT use this file. See README, "Colab vs. local versions".
+
+# Core numerics and data
+numpy==2.2.6
+pandas==2.3.3
+scipy==1.15.3
+
+# Classical ML and saved-model files
+scikit-learn==1.7.2
+joblib==1.6.0
+
+# Deep learning (local MobileNetV2 evaluation, CPU)
+tensorflow==2.21.0
+keras==3.12.4
+
+# Images and dataset config
+opencv-python==5.0.0.93
+pillow==12.3.0
+PyYAML==6.0.3
+
+# Plots
+matplotlib==3.10.9
+seaborn==0.13.2
+
+# Notebooks
+jupyterlab==4.6.6
+ipykernel==7.3.0
