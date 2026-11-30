@@ -30,7 +30,7 @@ This project builds a classifier that labels a cropped photo of a car body part 
   | Test | 413 | 17,075 |
 
   The split is grouped, not stratified, but each class's share differs by at most **0.71 percentage points** across splits. Overlap between splits: **zero** base images.
-- **Classical models:** each crop is resized to 32×32 RGB and flattened to **3,072 features**, then standardized (`X_{train,val,test}.npy`).
+- **Classical models:** each crop is resized to 32×32 RGB and flattened to **3,072 features**, then standardized with a `StandardScaler` fit on the training split only (`X_{train,val,test}.npy`).
 - **CNN:** 128×128 RGB crops; the model contains its own `Rescaling` layer, so it takes raw 0–255 pixels.
 
 ---
@@ -154,7 +154,7 @@ ls data/raw/car-parts-dataset/content/merged_car_parts_dataset   # expect: data.
 | 3 | `python data_prep/dataset_stats.py` | `results/tables/per_class_counts.csv` |
 | 4 | `python data_prep/check_split_overlap.py` | `results/tables/split_overlap.csv` (why we re-split) |
 | 5 | `python data_prep/plot_distribution.py` and `python data_prep/visualize_sample.py` | EDA figures |
-| 6 | `python data_prep/crop_and_preprocess.py` | `data/processed/crops/` (112,762 JPGs), `metadata_splits.csv`, `features/X_*.npy`, `y_*.npy` |
+| 6 | `python data_prep/crop_and_preprocess.py` (about 1 minute on CPU) | `data/processed/crops/` (112,762 JPGs), `metadata_splits.csv`, `features/X_*.npy`, `y_*.npy` |
 | 7 | `python data_prep/verify_phase3.py` | Split and file checks |
 | 8 | `notebooks/02_multinomial_logistic_regression.ipynb` | `results/saved_models/logistic_regression_best.joblib` |
 | 9 | `notebooks/03_random_forest.ipynb` | `results/saved_models/random_forest_best.joblib` |
@@ -190,10 +190,12 @@ curl -L -o results/saved_models/random_forest_best.joblib \
 
 | | Local (data, LogReg, RF, evaluation) | Colab (MobileNetV2 training) |
 |---|---|---|
-| Python | 3.10.22 | ≥ 3.11 (Colab runtime) |
-| TensorFlow | 2.21.0 | Colab preinstalled |
+| Python | 3.10.22 | 3.13.16 |
+| TensorFlow | 2.21.0 | 2.21.0 |
 | Keras | 3.12.4 | **3.13.2** |
 | Hardware | CPU | T4 GPU |
+
+The model was trained with Keras 3.13.2. The Colab Python and TensorFlow versions were recorded by notebook 04's version printout on 2026-11-29; Colab updates its runtime over time, so a later session may show newer versions.
 
 Keras 3.13.2 requires Python ≥ 3.11, so it can't be installed in the local 3.10 environment, and a `.keras` file saved by 3.13.2 fails to load in 3.12.4 (Dense layers carry a `quantization_config` field that 3.12.4 doesn't recognize). `scripts/make_keras_compat.py` removes that field, which is always `None`, from the model's `config.json`, and copies the weights byte-for-byte:
 
