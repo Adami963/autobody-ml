@@ -88,7 +88,7 @@ autobody-ml/
 │   ├── plot_distribution.py        # Class distribution figure -> results/figures/
 │   ├── visualize_sample.py         # Saves one annotated sample image -> results/figures/
 │   ├── crop_and_preprocess.py      # Crops, grouped split (seed 42), 32x32 features
-│   └── verify_phase3.py            # Sanity checks on the crops and the split
+│   └── verify_split.py            # Sanity checks on the crops and the split
 ├── data/processed/
 │   └── metadata_splits.csv         # One row per crop with its split (committed; everything else in data/ is regenerated)
 ├── models/utils.py                 # set_seeds() helper
@@ -155,7 +155,7 @@ ls data/raw/car-parts-dataset/content/merged_car_parts_dataset   # expect: data.
 | 4 | `python data_prep/check_split_overlap.py` | `results/tables/split_overlap.csv` (why we re-split) |
 | 5 | `python data_prep/plot_distribution.py` and `python data_prep/visualize_sample.py` | EDA figures |
 | 6 | `python data_prep/crop_and_preprocess.py` (about 1 minute on CPU) | `data/processed/crops/` (112,762 JPGs), `metadata_splits.csv`, `features/X_*.npy`, `y_*.npy` |
-| 7 | `python data_prep/verify_phase3.py` | Split and file checks |
+| 7 | `python data_prep/verify_split.py` | Split and file checks |
 | 8 | `notebooks/02_multinomial_logistic_regression.ipynb` | `results/saved_models/logistic_regression_best.joblib` |
 | 9 | `notebooks/03_random_forest.ipynb` | `results/saved_models/random_forest_best.joblib` |
 | 10 | `notebooks/04_...ipynb` **on Colab** (Section 4.4) | `mobilenetv2_best.keras` in your Google Drive |
