@@ -18,7 +18,7 @@ This project builds a classifier that labels a cropped photo of a car body part 
 - **License:** see the Kaggle dataset page. The data is not redistributed in this repo; download it yourself (Section 4).
 - **Size:** 8,450 images with 112,962 annotated objects. Many images are Roboflow-augmented copies (`*.rf.<hash>.jpg`) of the same photograph; grouping them gives **2,753 base photographs**.
 
-### Preprocessing (Phase 3)
+### Preprocessing
 
 - Each polygon becomes an **axis-aligned bounding-box crop** of the original image. Boxes under 5 px wide or tall and unreadable files are skipped, which leaves **112,762 crops**.
 - **Grouped split on `base_image_id`** with scikit-learn's `GroupShuffleSplit` (seed 42): every augmented copy of a photo lands in the same split.
@@ -46,6 +46,18 @@ All tuning used the validation split only. Each final model predicted the test s
 | MobileNetV2 | Head warm-up 6 epochs @ LR 1e-3; fine-tune @ LR 1e-5; Dropout 0.3; batch 64 | 77.87% | 0.7688 | **78.99%** | **0.7838** | 0.7885 |
 
 CNN validation scores come from the best epoch (16) of the Colab run.
+
+### CNN warm-up learning-rate comparison
+
+`notebooks/04b_warmup_lr_comparison.ipynb` compares three learning rates for the frozen-base warm-up (6 epochs each, seed 42, no callbacks, validation data only). Each row is the epoch with the lowest validation loss.
+
+| Warm-up LR | Best epoch | Val loss | Val accuracy |
+|---|---|---|---|
+| 0.01 | 4 | 2.8437 | 55.40% |
+| 0.001 | 6 | 1.2211 | 62.15% |
+| 0.0001 | 6 | 1.3030 | 60.11% |
+
+This comparison was run on 2026-12-03, **after** the test-set evaluation. It supports the 0.001 already used; the final model and test results are unchanged.
 
 ### Are the differences real?
 
@@ -88,14 +100,15 @@ autobody-ml/
 │   ├── plot_distribution.py        # Class distribution figure -> results/figures/
 │   ├── visualize_sample.py         # Saves one annotated sample image -> results/figures/
 │   ├── crop_and_preprocess.py      # Crops, grouped split (seed 42), 32x32 features
-│   └── verify_split.py            # Sanity checks on the crops and the split
+│   └── verify_split.py             # Sanity checks on the crops and the split
 ├── data/processed/
 │   └── metadata_splits.csv         # One row per crop with its split (committed; everything else in data/ is regenerated)
-├── models/utils.py                 # set_seeds() helper
+├── models/utils.py                 # set_seeds() helper (not called; notebooks set their own seeds)
 ├── notebooks/
 │   ├── 02_multinomial_logistic_regression.ipynb   # local
 │   ├── 03_random_forest.ipynb                     # local
 │   ├── 04_mobilenetv2_transfer_learning.ipynb     # Google Colab (GPU)
+│   ├── 04b_warmup_lr_comparison.ipynb             # Google Colab: warm-up learning-rate comparison
 │   └── 05_model_comparison_and_evaluation.ipynb   # local: test set, statistics, figures
 ├── results/
 │   ├── figures/                    # Confusion matrices, learning curves, comparison chart
@@ -104,9 +117,13 @@ autobody-ml/
 │   ├── saved_models/               # LogReg .joblib, MobileNetV2 .keras (original + compat); RF is a Release download
 │   ├── tables/                     # Dataset counts and split audit
 │   ├── model_comparison_table.csv  # The results table above
+│   ├── random_forest_metrics.json  # Random Forest train/validation scores (notebook 03)
 │   ├── env_versions.txt            # Output of verify_env.py
 │   └── env_freeze_local.txt        # Full package list of the tested local environment
-├── scripts/make_keras_compat.py    # Makes the Colab-trained .keras file loadable locally (Section 5)
+├── scripts/
+│   ├── make_keras_compat.py        # Makes the Colab-trained .keras file loadable locally (Section 5)
+│   ├── plot_cnn_test_confusion.py  # CNN test confusion matrix from saved predictions -> results/figures/
+│   └── plot_top_confusions.py      # Chart of five selected confusion pairs -> results/figures/
 ├── verify_env.py                   # Prints library versions; confirms the environment works
 ├── requirements.txt                # Exact pins for the local environment
 └── environment.yml                 # Conda: Python 3.10 + requirements.txt
@@ -161,8 +178,11 @@ ls data/raw/car-parts-dataset/content/merged_car_parts_dataset   # expect: data.
 | 10 | `notebooks/04_...ipynb` **on Colab** (Section 4.4) | `mobilenetv2_best.keras` in your Google Drive |
 | 11 | Copy the model from Drive and convert it (Section 5) | `mobilenetv2_best_compat.keras` |
 | 12 | `notebooks/05_model_comparison_and_evaluation.ipynb` | Test metrics, predictions, statistics, figures, comparison table |
+| 13 | `python scripts/plot_cnn_test_confusion.py` and `python scripts/plot_top_confusions.py` (optional) | `cnn_test_confusion_matrix.png`, `top_confusions_zoom.png` in `results/figures/` |
 
 Steps 1–5 are checks and EDA; only step 6 is required before the notebooks. Run notebooks with the "Python (autobody-ml)" kernel (`jupyter lab`).
+
+Step 13 re-runs no model. The first script reads the saved CNN predictions; the second plots rates typed into the script from `confusion_pairs_all.csv`.
 
 **Shortcut, without retraining:** do 4.1, 4.2 and step 6, download the Random Forest model (below), then run notebook 05. The LogReg and MobileNetV2 models are already in the repo. Notebook 05 predicts the test set on CPU, so it needs `X_test.npy` from step 6.
 
@@ -183,6 +203,16 @@ curl -L -o results/saved_models/random_forest_best.joblib \
 2. Run the cells in order. Cell 1 mounts **your** Google Drive and prints the versions. The Kaggle cell asks you to upload **your own** `kaggle.json` (kaggle.com → Settings → API → Create New Token).
 3. The setup cell clones this repo, runs `data_prep/crop_and_preprocess.py` and prints `Split identical to committed metadata_splits.csv? True`.
 4. **Full training** saves the best model to `MyDrive/autobody_ml_results/saved_models/mobilenetv2_best.keras`. **To skip training,** run the "Skip training" cell instead of the training cells; it evaluates the submitted model from the cloned repo.
+
+---
+
+### 4.5 Notebook 04b (optional)
+
+Not needed to reproduce the results above. Run it on Colab with a T4 GPU; the comparison is its last cell.
+
+- It expects `crop_and_preprocess.py` in `MyDrive/autobody_ml/data_prep/`.
+- The earlier cells repeat the full training from notebook 04 and **overwrite** `MyDrive/autobody_ml_results/saved_models/mobilenetv2_best.keras`. To run only the comparison, run the setup, data pipeline and augmentation cells, then the last cell.
+- The submitted model is the copy in `results/saved_models/`.
 
 ---
 
@@ -213,7 +243,7 @@ Using Python ≥ 3.11 with Keras ≥ 3.13 locally would avoid the conversion, bu
 
 ### Random seeds
 
-Seed **42** everywhere: `GroupShuffleSplit`, LogReg and Random Forest `random_state` (also stored in the saved models), `RandomizedSearchCV`, the `tf.data` shuffle, and the notebook 05 bootstrap (`np.random.default_rng(42)`). LogReg tuning uses a `PredefinedSplit` (train → val), so there's no random CV shuffling. Notebook 04 now also calls `keras.utils.set_random_seed(42)`; that cell was added after the submitted model was trained.
+Seed **42** everywhere: `GroupShuffleSplit`, LogReg and Random Forest `random_state` (also stored in the saved models), `RandomizedSearchCV`, the `tf.data` shuffle, and the notebook 05 bootstrap (`np.random.default_rng(42)`). LogReg tuning uses a `PredefinedSplit` (train → val), so there's no random CV shuffling. Notebook 04 now also calls `keras.utils.set_random_seed(42)`; that cell was added after the submitted model was trained. Notebook 04b resets seed 42 before each learning-rate run.
 
 ---
 
