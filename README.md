@@ -129,7 +129,7 @@ autobody-ml/
 └── environment.yml                 # Conda: Python 3.10 + requirements.txt
 ```
 
-There's no `01_` notebook: exploratory analysis (Phases 1–2) was done with the `data_prep` scripts.
+There's no `01_` notebook: exploratory analysis  was done with the `data_prep` scripts.
 
 ---
 
